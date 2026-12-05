@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>社長、ご決断を。｜あなたの会社は何年もつ？</title>
+<meta name="description" content="もしあなたが社長だったら、会社は何年もつ？2択で決断するだけ。倒産すると新聞にのります。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="社長、ご決断を。">
+<meta property="og:description" content="もしあなたが社長だったら、会社は何年もつ？倒産すると新聞にのります。">
+<meta property="og:url" content="https://gunhana.com/shacho/">
+<meta property="og:image" content="https://gunhana.com/shacho/ogp.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="社長、ご決断を。">
+<meta name="twitter:description" content="あなたの会社は何年もつ？">
+<meta name="twitter:image" content="https://gunhana.com/shacho/ogp.png">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="theme-color" content="#20283d">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #141a2a; overscroll-behavior: none; }
+  body { font-family: "Hiragino Maru Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif; color: #f4efe2;
+         user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+  #stage { position: fixed; left: 50%; top: 0; bottom: 0; width: min(100vw, 430px); transform: translateX(-50%);
+           background: linear-gradient(#27314b, #1b2236); overflow: hidden; }
+  .screen { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; padding: 20px 20px; box-sizing: border-box; text-align: center; }
+  .screen.on { display: flex; }
+
+  #title { justify-content: center; }
+  #title small { font-size: 17px; font-weight: 800; letter-spacing: .1em; color: #ffd95a; }
+  #title h1 { font-family: "Yu Mincho", "Hiragino Mincho ProN", serif; font-size: 46px; margin: 10px 0 14px; line-height: 1.25; }
+  #title p { font-size: 16px; line-height: 1.8; margin: 0 0 30px; opacity: .85; }
+  #title label { font-size: 15px; font-weight: 800; }
+  #name { display: block; margin: 8px auto 6px; width: 230px; font: inherit; font-size: 24px; font-weight: 900; text-align: center; padding: 12px 8px;
+          border-radius: 12px; border: 3px solid #f4efe2; background: #f4efe2; color: #20283d; user-select: text; -webkit-user-select: text; }
+  #namehint { font-size: 13px; opacity: .6; margin-bottom: 22px; }
+  #go { font: inherit; font-size: 22px; font-weight: 900; background: #e0452f; color: #fff; border: 0; padding: 16px 36px; border-radius: 40px; cursor: pointer;
+        box-shadow: 0 5px 0 #8f2416; animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 50% { transform: scale(1.05); } }
+  #best0 { margin-top: 20px; font-size: 15px; font-weight: 800; opacity: .75; min-height: 20px; }
+
+  #play { justify-content: flex-start; padding: 10px 14px 0; cursor: pointer; }
+  #top { display: flex; align-items: center; gap: 12px; width: 100%; }
+  #cal { flex: none; width: 108px; background: #f4efe2; color: #20283d; border-radius: 8px; overflow: hidden; box-shadow: 0 3px 0 rgba(0,0,0,.35); transform-origin: 50% 0; }
+  #cal small { display: block; background: #e0452f; color: #fff; font-size: 12px; font-weight: 900; letter-spacing: .3em; padding: 2px 0; }
+  #cal b { display: block; font-family: "Yu Mincho", "Hiragino Mincho ProN", serif; font-size: 23px; line-height: 40px; white-space: nowrap; }
+  #cal.flip { animation: flip .32s ease-out; }
+  @keyframes flip { 0% { transform: perspective(300px) rotateX(-80deg); } 60% { transform: perspective(300px) rotateX(12deg); } 100% { transform: none; } }
+  #gauges { flex: 1; }
+  .g { display: flex; align-items: center; gap: 6px; margin: 4px 0; font-size: 14px; font-weight: 900; }
+  .g span { width: 3.2em; text-align: right; }
+  .g .bar { flex: 1; height: 14px; background: rgba(0,0,0,.4); border-radius: 9px; overflow: hidden; border: 2px solid #f4efe2; }
+  .g .bar i { display: block; height: 100%; width: 50%; border-radius: 7px; transition: width .45s cubic-bezier(.2,.9,.3,1.2); }
+  .g em { width: 1.1em; font-style: normal; font-size: 15px; opacity: 0; }
+  .g.up em { opacity: 1; color: #6fe3a0; } .g.down em { opacity: 1; color: #ff7a66; }
+  .g.warn .bar { border-color: #ff7a66; animation: blink .5s infinite; }
+  @keyframes blink { 50% { opacity: .45; } }
+  /* 社長室（部屋・人物・机の3枚を重ねる） */
+  #scene { position: relative; width: 100%; aspect-ratio: 375 / 290; max-height: 36vh; margin: 8px 0 0; border-radius: 12px; overflow: hidden; background: #efe3c8; box-shadow: 0 4px 0 rgba(0,0,0,.35); }
+  #scene svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #scene.chg { animation: chg .5s ease-out; }
+  @keyframes chg { 0% { filter: brightness(1.7); } 100% { filter: none; } }
+  #chara g.enter { animation: enter .28s cubic-bezier(.2,1.4,.4,1); }
+  #chara g.happy { animation: hop .45s ease-out; }
+  #chara g.soso { animation: nod .4s ease-out; }
+  #chara g.sad { animation: droop .5s ease-out forwards; }
+  #chara g.leave { animation: leave .5s ease-in forwards; }
+  @keyframes enter { 0% { transform: translate(187px, 380px); } 100% { transform: translate(187px, 240px); } }
+  @keyframes hop { 0% { transform: translate(187px, 240px); } 35% { transform: translate(187px, 218px); } 70% { transform: translate(187px, 240px); } 85% { transform: translate(187px, 232px); } 100% { transform: translate(187px, 240px); } }
+  @keyframes nod { 0% { transform: translate(187px, 240px); } 40% { transform: translate(187px, 247px); } 100% { transform: translate(187px, 240px); } }
+  @keyframes droop { 0% { transform: translate(187px, 240px); } 30% { transform: translate(183px, 244px); } 60% { transform: translate(191px, 248px); } 100% { transform: translate(187px, 250px); } }
+  @keyframes leave { 0% { transform: translate(187px, 240px); } 100% { transform: translate(460px, 250px); } }
+  .fall { animation: fall 1.1s ease-in forwards; }
+  @keyframes fall { 0% { transform: translateY(-40px) rotate(0); opacity: 1; } 100% { transform: translateY(330px) rotate(200deg); opacity: 1; } }
+  #paper { position: relative; width: 100%; background: #f4efe2; color: #20283d; border-radius: 14px; padding: 12px 14px 14px; box-sizing: border-box; margin-top: 12px;
+           box-shadow: 0 5px 0 rgba(0,0,0,.35); min-height: 112px; display: flex; flex-direction: column; justify-content: center; }
+  #paper:before { content: ""; position: absolute; left: 50%; top: -11px; margin-left: -11px; border: 11px solid transparent; border-bottom-color: #f4efe2; border-top: 0; }
+  #paper.in { animation: slide .18s ease-out; }
+  @keyframes slide { 0% { opacity: 0; transform: translateY(14px) rotate(-1.5deg); } 100% { opacity: 1; transform: none; } }
+  #who { align-self: flex-start; font-size: 13px; font-weight: 900; background: #20283d; color: #f4efe2; border-radius: 20px; padding: 3px 13px; margin-bottom: 7px; }
+  #text { font-size: 20px; font-weight: 900; line-height: 1.45; text-align: left; }
+  #paper.say #text { font-size: 19px; padding-right: 54px; }
+  #paper.say #who { background: #e0452f; }
+  #seal { position: absolute; right: 10px; bottom: 8px; width: 52px; height: 52px; border-radius: 50%; border: 4px solid #d2301c; color: #d2301c; box-sizing: border-box;
+          font-family: "Yu Mincho", "Hiragino Mincho ProN", serif; font-size: 28px; font-weight: 900; line-height: 44px; text-align: center; opacity: 0; transform: rotate(-14deg); pointer-events: none; }
+  #paper.say #seal { animation: seal .22s cubic-bezier(.2,1.5,.4,1) forwards; }
+  @keyframes seal { 0% { opacity: 0; transform: rotate(-14deg) scale(3.2); } 100% { opacity: .92; transform: rotate(-14deg) scale(1); } }
+  #paper.hit { animation: hit .16s ease-out; }
+  @keyframes hit { 0% { transform: translateY(5px); } 100% { transform: none; } }
+  .opt { width: 100%; font: inherit; font-size: 20px; font-weight: 900; color: #20283d; background: #ffd95a; border: 0; border-radius: 16px;
+         padding: 16px 8px; margin-top: 10px; box-shadow: 0 5px 0 #a8862a; cursor: pointer; }
+  .opt:active { transform: translateY(3px); box-shadow: 0 2px 0 #a8862a; }
+  #play.say .opt { visibility: hidden; }
+  #hint { margin-top: 8px; font-size: 14px; font-weight: 800; opacity: .8; min-height: 20px; }
+  #next { position: absolute; left: 0; right: 0; bottom: 34px; font-size: 16px; font-weight: 900; opacity: 0; }
+  #play.say #next { opacity: .8; }
+  #stamp { position: absolute; left: 50%; top: 66%; white-space: nowrap; font-family: "Yu Mincho", "Hiragino Mincho ProN", serif; font-size: 84px; font-weight: 900; color: #e0452f;
+           border: 10px solid #e0452f; border-radius: 18px; padding: 0 26px; background: rgba(244,239,226,.94); transform: translate(-50%, -50%) rotate(-12deg) scale(0); pointer-events: none; }
+  #stamp.on { animation: stamp .9s cubic-bezier(.2,1.6,.4,1) forwards; }
+  @keyframes stamp { 0% { transform: translate(-50%, -50%) rotate(-12deg) scale(3); opacity: 0; } 22% { transform: translate(-50%, -50%) rotate(-12deg) scale(1); opacity: 1; } 100% { transform: translate(-50%, -50%) rotate(-12deg) scale(1); opacity: 1; } }
+
+  #result { justify-content: flex-start; padding: 12px 14px; }
+  #card { width: 100%; height: auto; border-radius: 6px; box-shadow: 0 4px 16px rgba(0,0,0,.5); display: block; }
+  #btns { display: flex; gap: 8px; width: 100%; margin-top: 12px; }
+  #btns button { flex: 1; font: inherit; font-size: 16px; font-weight: 900; border: 0; border-radius: 30px; padding: 14px 4px; cursor: pointer; color: #20283d; background: #f4efe2; }
+  #btns #again { background: #e0452f; color: #fff; }
+  #btns button:disabled { opacity: .4; }
+  #note { font-size: 13px; min-height: 18px; margin-top: 8px; opacity: .8; }
+
+  #flash { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+  #flash.on { animation: fl .3s ease-out; }
+  @keyframes fl { 0% { opacity: .55; } 100% { opacity: 0; } }
+  #stage.shakeS { animation: shakeS .25s; } #stage.shakeL { animation: shakeL .4s; }
+  @keyframes shakeS { 0% { transform: translateX(-50%) translateY(4px); } 50% { transform: translateX(-50%) translateY(-3px); } 100% { transform: translateX(-50%); } }
+  @keyframes shakeL { 0% { transform: translateX(-50%) translate(11px, -7px); } 20% { transform: translateX(-50%) translate(-10px, 6px); } 40% { transform: translateX(-50%) translate(7px, 4px); }
+                      60% { transform: translateX(-50%) translate(-5px, -3px); } 80% { transform: translateX(-50%) translate(2px, 1px); } 100% { transform: translateX(-50%); } }
+  #sound { position: absolute; right: 10px; bottom: 6px; font: inherit; font-size: 12px; font-weight: 800; background: none; border: 0; color: inherit; opacity: .55; padding: 8px; cursor: pointer; z-index: 5; }
+  #viewer { position: fixed; inset: 0; background: rgba(0,0,0,.88); display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 9; color: #fff; }
+  #viewer img { max-width: 92vw; max-height: 78vh; -webkit-touch-callout: default; user-select: auto; -webkit-user-select: auto; }
+  #viewer p { font-size: 15px; }
+  #close { font: inherit; font-size: 16px; font-weight: 900; padding: 10px 30px; border-radius: 30px; border: 0; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="screen on" id="title">
+    <small>もしあなたが社長だったら</small>
+    <h1>社長、<br>ご決断を。</h1>
+    <p>あなたの会社は、何年もつ？</p>
+    <label for="name">社長のお名前</label>
+    <input id="name" type="text" maxlength="8" placeholder="なまえ" autocomplete="off" enterkeyhint="go">
+    <div id="namehint">倒産したとき、新聞にのります（空でもOK）</div>
+    <button id="go">社長に就任する</button>
+    <div id="best0"></div>
+  </div>
+
+  <div class="screen" id="play">
+    <div id="top">
+      <div id="cal"><small>創業</small><b id="calb">1か月目</b></div>
+      <div id="gauges"></div>
+    </div>
+    <div id="scene">
+      <svg id="room" viewBox="0 0 375 290" preserveAspectRatio="xMidYMid slice"></svg>
+      <svg id="chara" viewBox="0 0 375 290" preserveAspectRatio="xMidYMid slice"></svg>
+      <svg id="desk" viewBox="0 0 375 290" preserveAspectRatio="xMidYMid slice"></svg>
+    </div>
+    <div id="paper"><div id="who"></div><div id="text"></div><div id="seal">決</div></div>
+    <button class="opt" id="opt0"></button>
+    <button class="opt" id="opt1"></button>
+    <div id="hint"></div>
+    <div id="next">タップで次へ</div>
+    <div id="stamp">倒産</div>
+  </div>
+
+  <div class="screen" id="result">
+    <canvas id="card" width="1052" height="1402"></canvas>
+    <div id="btns">
+      <button id="again">もう一回</button>
+      <button id="save">画像を保存</button>
+      <button id="share">Xでシェア</button>
+    </div>
+    <div id="note"></div>
+  </div>
+
+  <div id="flash"></div>
+  <button id="sound">音 ON</button>
+</div>
+<div id="viewer"><img id="viewImg" alt="結果の画像"><p>画像を長押しで保存できます</p><button id="close">とじる</button></div>
+
+<script src="scenes.js?v=20261205"></script>
+<script>
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const now = () => performance.now() / 1000;
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const GAME = '社長、ご決断を。';
+const TAG = '#社長ご決断を';
+const SHARE_URL = 'https://gunhana.com/shacho/';
+
+/* ---- 音（その場で作る） ---- */
+let AC = null, master = null, muted = false, noiseBuf = null;
+try { muted = localStorage.getItem('shacho-muted') === '1'; } catch (e) {}
+function audioInit() {
+  if (AC) { if (AC.state !== 'running') AC.resume(); return; }
+  try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+  master = AC.createGain(); master.gain.value = muted ? 0 : 0.4; master.connect(AC.destination);
+  const len = AC.sampleRate, buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  noiseBuf = buf;
+}
+function tone(f, dur, type, vol, slide, when) {
+  if (!AC) return; const t = AC.currentTime + (when || 0), o = AC.createOscillator(), g = AC.createGain();
+  o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.02);
+}
+function noise(dur, freq, vol) {
+  if (!AC) return; const t = AC.currentTime, s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+  s.buffer = noiseBuf; f.type = 'lowpass'; f.frequency.value = freq;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(f); f.connect(g); g.connect(master); s.start(t, Math.random() * .5); s.stop(t + dur + 0.02);
+}
+const sfx = {
+  stamp() { noise(0.09, 1400, 0.6); tone(140, 0.09, 'square', 0.18, 80); },        // ハンコを押す音
+  up() { tone(784, 0.1, 'triangle', 0.2, 0, 0.12); tone(1047, 0.14, 'triangle', 0.2, 0, 0.2); },
+  mid() { tone(523, 0.1, 'triangle', 0.16, 0, 0.12); },                              // 得も損もあったとき
+  down() { tone(330, 0.16, 'triangle', 0.22, 220, 0.12); },
+  warn() { tone(196, 0.12, 'square', 0.12, 0, 0.3); tone(196, 0.12, 'square', 0.12, 0, 0.48); },
+  page() { noise(0.07, 3000, 0.2); tone(520, 0.05, 'triangle', 0.08, 0, 0.05); },
+  dead() { noise(0.5, 500, 0.9); tone(110, 0.9, 'sawtooth', 0.3, 40); },
+  result() { [392, 330, 262].forEach((f, i) => tone(f, 0.28, 'triangle', 0.22, 0, i * 0.16)); },
+  best() { [659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.18, 'triangle', 0.22, 0, 0.5 + i * 0.09)); }
+};
+function drawSound() { $('sound').textContent = muted ? '音 OFF' : '音 ON'; }
+$('sound').addEventListener('pointerdown', e => {
+  e.stopPropagation();
+  muted = !muted; drawSound(); audioInit();
+  if (master) master.gain.value = muted ? 0 : 0.4;
+  try { localStorage.setItem('shacho-muted', muted ? '1' : '0'); } catch (e) {}
+});
+drawSound();
+document.addEventListener('visibilitychange', () => { if (AC) document.hidden ? AC.suspend() : AC.resume(); });
+addEventListener('pagehide', () => { if (AC) AC.suspend(); });
+
+/* ---- 状態 ---- */
+const S = { state: 'title', name: '', month: 0, g: [0, 0, 0], hist: [], deck: [], pride: [], ev: null, picks: [], secs: [], last: null,
+            askAt: 0, lockUntil: 0, timer: 0, best: 0, played: false, result: null };
+try { S.best = +localStorage.getItem('shacho-best-m') || 0; S.played = localStorage.getItem('shacho-played') === '1';
+      $('name').value = localStorage.getItem('shacho-name') || ''; } catch (e) {}
+$('name').maxLength = CFG.nameMax;
+// 月の数を「1年3か月」の形にする
+function span(m) { const y = Math.floor(m / 12), r = m % 12; return (y ? y + '年' : '') + (r || !y ? r + 'か月' : ''); }
+function drawBest0() { $('best0').textContent = S.best ? '自己ベスト　' + span(S.best) : ''; }
+drawBest0();
+loadArt();
+$('gauges').innerHTML = GAUGES.map((x, i) => `<div class="g" id="g${i}"><span>${x.name}</span><div class="bar"><i style="background:${x.color}"></i></div><em></em></div>`).join('');
+
+function show(id) {
+  for (const s of document.querySelectorAll('.screen')) s.classList.toggle('on', s.id === id);
+  S.lockUntil = now() + CFG.lockSec;
+}
+function flash(color) { const f = $('flash'); f.style.background = color; f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); }
+function shake(c) { const s = $('stage'); s.classList.remove('shakeS', 'shakeL'); void s.offsetWidth; s.classList.add(c); }
+function drawGauges(delta) {
+  S.g.forEach((v, i) => {
+    const el = $('g' + i), d = delta ? delta[i] : 0;
+    el.querySelector('i').style.width = clamp(v, 0, CFG.max) / CFG.max * 100 + '%';
+    el.classList.toggle('warn', v < CFG.warn);
+    el.classList.toggle('up', d > 0); el.classList.toggle('down', d < 0);
+    el.querySelector('em').textContent = d > 0 ? '▲' : d < 0 ? '▼' : '';
+  });
+}
+
+/* ---- 社長室の絵（仮の絵をその場で描く。images/ に絵を置けば、そちらが使われる → 画像プロンプト.md） ---- */
+const lv = v => v < CFG.warn ? 0 : v < CFG.low ? 1 : v < CFG.high ? 2 : 3;   // メーターを 0〜3 の段階にする
+const svg = (id, inner) => { $(id).innerHTML = inner; };
+const INK = '#2b2238';
+// 部屋：窓と表彰状は評判、奥の社員は やる気、照明と植物は お金 で変わる
+function roomSvg(m, y, f, dead) {
+  const wall = dead ? '#8f8a80' : m ? '#efe3c8' : '#d6cab0', sky = dead ? '#3b4666' : '#a9dcf5';
+  let s = `<rect width="375" height="290" fill="${wall}"/><rect y="0" width="375" height="10" fill="rgba(0,0,0,.08)"/>
+    <rect y="204" width="375" height="86" fill="#b58a5a"/><rect y="198" width="375" height="8" fill="#8a6540"/>`;
+  // 窓
+  s += `<rect x="16" y="34" width="106" height="100" rx="4" fill="#7d5a3a"/><rect x="23" y="41" width="92" height="86" fill="${sky}"/>
+    <rect x="27" y="92" width="20" height="35" fill="#8fb3c9"/><rect x="50" y="74" width="24" height="53" fill="#7fa6bf"/><rect x="80" y="98" width="32" height="29" fill="#8fb3c9"/>
+    <circle cx="96" cy="58" r="9" fill="${dead ? '#cfd6e6' : '#fff6c9'}"/>
+    <rect x="66" y="41" width="5" height="86" fill="#7d5a3a"/><rect x="23" y="82" width="92" height="5" fill="#7d5a3a"/>`;
+  const note = (x, yy, r, t) => `<g transform="translate(${x},${yy}) rotate(${r})"><rect x="-17" y="-12" width="34" height="24" fill="#fffdf5" stroke="#c8321f" stroke-width="2"/><text y="5" font-size="12" font-weight="900" fill="#c8321f" text-anchor="middle">${t}</text></g>`;
+  if (f === 0) s += note(46, 62, -9, '苦情') + note(92, 104, 7, '苦情') + note(58, 108, -4, '返品') + note(150, 150, 5, '苦情');
+  if (f === 1) s += note(92, 104, 6, '苦情');
+  // 表彰状と花（評判が高いとき）
+  const frame = (x, yy) => `<rect x="${x}" y="${yy}" width="52" height="38" fill="#c9a23a"/><rect x="${x + 4}" y="${yy + 4}" width="44" height="30" fill="#fffaf0"/>
+    <rect x="${x + 10}" y="${yy + 10}" width="32" height="3" fill="${INK}"/><rect x="${x + 12}" y="${yy + 17}" width="28" height="2" fill="#999"/><rect x="${x + 12}" y="${yy + 22}" width="28" height="2" fill="#999"/><circle cx="${x + 38}" cy="${yy + 27}" r="4" fill="#c8321f"/>`;
+  if (f >= 2) s += frame(136, 34);
+  if (f >= 3) s += frame(136, 82) + `<rect x="18" y="176" width="26" height="26" rx="3" fill="#fff"/><rect x="29" y="140" width="4" height="38" fill="#3f9d6b"/>
+    <circle cx="24" cy="146" r="9" fill="#f29bb8"/><circle cx="38" cy="150" r="9" fill="#f7b6cb"/><circle cx="30" cy="134" r="9" fill="#f29bb8"/><circle cx="31" cy="146" r="4" fill="#ffe27a"/>`;
+  // となりの部屋（社員の席）。壁の入口の向こうに、同じ床が続いて見える（窓に見えないように、空の色を使わない）
+  s += `<rect x="196" y="50" width="134" height="148" fill="${dead ? '#6f6b63' : m ? '#c9bb99' : '#b3a78c'}"/><rect x="202" y="56" width="122" height="142" fill="${dead ? '#55524b' : m ? '#e0d2b2' : '#c4b89c'}"/>
+    <rect x="202" y="172" width="122" height="26" fill="${dead ? '#6e5942' : '#c89f6e'}"/><rect x="202" y="169" width="122" height="4" fill="#8a6540" opacity=".7"/>
+    <rect x="236" y="68" width="54" height="34" fill="${dead ? '#77736b' : '#fffdf5'}" stroke="#8a8478" stroke-width="2"/>`
+    + (dead ? '' : `<path d="M242,94 l10,-8 l9,5 l10,-12 l12,-5" stroke="#c8321f" stroke-width="2" fill="none"/>`)
+    + `<rect x="237" y="38" width="52" height="16" rx="2" fill="#fffdf5" stroke="${INK}" stroke-width="1.5"/><text x="263" y="50" font-size="10" font-weight="900" fill="${INK}" text-anchor="middle">事務室</text>`;
+  const here = dead ? 0 : [0, 1, 3, 4][y];
+  for (let i = 0; i < 4; i++) {
+    const x = 218 + i * 30, col = ['#3f7fd0', '#e0a92f', '#d98aa0', '#3f9d6b'][i];
+    if (i < here && y === 1) s += `<rect x="${x - 10}" y="155" width="20" height="10" rx="4" fill="${col}"/><circle cx="${x + 5}" cy="159" r="7" fill="#f3c9a5"/><text x="${x - 8}" y="147" font-size="9" font-weight="900" fill="#6b7a8c">z z</text>`;
+    else if (i < here) s += `<rect x="${x - 9}" y="${y === 3 ? 147 : 149}" width="18" height="18" rx="5" fill="${col}"/><circle cx="${x}" cy="${y === 3 ? 138 : 140}" r="8" fill="#f3c9a5"/><path d="M${x - 8},${y === 3 ? 136 : 138} q8,-12 16,0 q-8,-5 -16,0" fill="${INK}"/>`
+      + (y === 3 ? `<path d="M${x - 9},125 l3,-6 M${x},123 l0,-7 M${x + 9},125 l-3,-6" stroke="#e0a92f" stroke-width="2.5" stroke-linecap="round"/>` : '');
+    s += `<rect x="${x - 13}" y="165" width="26" height="6" fill="#8a6540"/><rect x="${x - 11}" y="171" width="3" height="17" fill="#8a6540"/><rect x="${x + 8}" y="171" width="3" height="17" fill="#8a6540"/>`;
+    if (i >= here && !dead && y <= 1) s += `<rect x="${x - 7}" y="156" width="14" height="9" fill="#fffdf5" stroke="${INK}" stroke-width="1"/><text x="${x}" y="163.5" font-size="6" font-weight="900" fill="${INK}" text-anchor="middle">辞表</text>`;
+  }
+  // 照明
+  const lamp = (x, on) => `<rect x="${x - 2}" y="0" width="4" height="12" fill="#555"/><path d="M${x - 16},24 L${x - 9},12 L${x + 9},12 L${x + 16},24 Z" fill="#444"/>`
+    + (on ? `<ellipse cx="${x}" cy="25" rx="13" ry="4" fill="#fff3b0"/><path d="M${x - 16},26 L${x - 46},120 L${x + 46},120 L${x + 16},26 Z" fill="#fff3b0" opacity=".16"/>` : `<ellipse cx="${x}" cy="25" rx="13" ry="4" fill="#777"/>`);
+  s += lamp(96, !dead && m >= 1) + lamp(282, !dead && m >= 2);
+  // 観葉植物
+  s += `<path d="M326,178 L352,178 L348,204 L330,204 Z" fill="#c4683c"/>`;
+  if (m >= 2 && !dead) s += `<path d="M339,178 Q318,150 326,124 Q340,146 339,178 Q340,140 352,118 Q360,146 339,178 Q350,156 366,150 Q360,170 339,178" fill="#3f9d6b"/>`;
+  else if (m === 1 && !dead) s += `<path d="M339,178 Q322,166 316,176 Q326,180 339,178 Q346,158 360,160 Q356,174 339,178 Q336,160 340,150 Q346,164 339,178" fill="#8a9a4a"/>`;
+  else s += `<path d="M339,178 L333,150 M339,178 L346,146 M339,178 L352,160" stroke="#7a5a3a" stroke-width="3" stroke-linecap="round" fill="none"/>`;
+  if (m === 0 || dead) s += `<rect width="375" height="290" fill="rgba(20,20,50,.24)"/>`;
+  return s;
+}
+// 机：お金で変わる（立派な机 → ふつうの机 → 古い机 → みかん箱）
+function deskSvg(m, dead) {
+  let s = '';
+  const tag = (x, yy, r) => `<g transform="translate(${x},${yy}) rotate(${r})"><rect x="-20" y="-11" width="40" height="22" fill="#c8321f"/><text y="5" font-size="13" font-weight="900" fill="#fff" text-anchor="middle">差押</text></g>`;
+  if (m === 0) {
+    s += `<rect x="96" y="238" width="184" height="60" fill="#c9a064"/><rect x="96" y="238" width="184" height="9" fill="#b58a4c"/><rect x="184" y="238" width="8" height="60" fill="#e6cf9c"/>
+      <circle cx="140" cy="272" r="15" fill="#f08a1c"/><text x="140" y="276" font-size="10" font-weight="900" fill="#fff" text-anchor="middle">みかん</text>
+      <text x="236" y="278" font-size="12" font-weight="900" fill="#8a6540" text-anchor="middle">社長</text>`;
+  } else {
+    const side = ['', '#9aa3ab', '#8a6238', '#5a3a22'][m], top = ['', '#b9c1c8', '#a47a4a', '#7a5233'][m];
+    s += `<path d="M0,246 L14,228 L361,228 L375,246 Z" fill="${top}"/><rect y="246" width="375" height="44" fill="${side}"/>`;
+    if (m === 3) s += `<rect y="246" width="375" height="4" fill="#c9a23a"/><rect x="40" y="258" width="295" height="26" rx="3" fill="none" stroke="#c9a23a" stroke-width="2"/>
+      <path d="M52,228 l5,-22 l-9,-10 l28,0 l-9,10 l5,22 Z" fill="#e0b93a"/><rect x="48" y="226" width="28" height="6" fill="#b8902a"/>`;
+    if (m === 1) s += `<path d="M70,250 l34,34 M104,250 l-34,34" stroke="#e6cf9c" stroke-width="9"/><path d="M250,262 l60,4" stroke="#e6cf9c" stroke-width="9"/>`;
+    s += `<rect x="146" y="222" width="84" height="20" rx="3" fill="${m === 3 ? '#c9a23a' : '#fffdf5'}" stroke="${INK}" stroke-width="2"/><text x="188" y="237" font-size="13" font-weight="900" fill="${INK}" text-anchor="middle">社 長</text>
+      <rect x="282" y="218" width="50" height="5" fill="#fffdf5" stroke="#bbb"/><rect x="284" y="213" width="50" height="5" fill="#fffdf5" stroke="#bbb"/><rect x="281" y="208" width="50" height="5" fill="#fffdf5" stroke="#bbb"/>
+      <rect x="252" y="214" width="12" height="16" rx="3" fill="#8a2a1c"/><rect x="250" y="228" width="16" height="5" fill="#c8321f"/>`;
+  }
+  if (dead) s += tag(60, 262, -8) + tag(300, 258, 6) + tag(188, 206, -3);
+  return s;
+}
+// 人物：上半身。expr は 'normal'（ふつう）'happy'（喜ぶ）'sad'（がっかり）。'soso'（うなずく）の顔は normal と同じ
+function charaSvg(type, expr) {
+  const c = CHARA[type] || CHARA.wakate, sk = c.skin || '#f3c9a5', has = k => (c.extra || []).includes(k);
+  let s = `<path d="M-52,12 Q-54,-58 -20,-66 L20,-66 Q54,-58 52,12 Z" fill="${c.body}"/><rect x="-9" y="-80" width="18" height="18" fill="${sk}"/>`;
+  if (c.shirt) s += `<path d="M-15,-66 L0,-42 L15,-66 Z" fill="${c.shirt}"/>`;
+  if (c.tie) s += `<path d="M-4,-60 L4,-60 L7,-32 L0,-24 L-7,-32 Z" fill="${c.tie}"/>`;
+  if (has('happi')) s += `<path d="M-20,-66 L-6,12 L-18,12 L-30,-62 Z M20,-66 L6,12 L18,12 L30,-62 Z" fill="#fff"/>`;
+  if (has('hood')) s += `<path d="M-24,-64 Q0,-46 24,-64 Q0,-54 -24,-64" fill="#2f7a52"/><path d="M-5,-56 l0,18 M5,-56 l0,18" stroke="#fff" stroke-width="2"/>`;
+  s += `<circle cx="-30" cy="-102" r="5" fill="${sk}"/><circle cx="30" cy="-102" r="5" fill="${sk}"/><ellipse cx="0" cy="-104" rx="30" ry="32" fill="${sk}"/>`;
+  const h = c.hairColor || INK;
+  const shine = `<path d="M8,-137 Q20,-134 25,-123" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".22"/>`;
+  // 七三分け
+  if (c.hair === 'part') s += `<path d="M-32,-94 Q-39,-143 0,-144 Q39,-143 32,-94 L26,-96 Q28,-110 19,-118 Q4,-111 -15,-121 Q-24,-115 -26,-96 Z" fill="${h}"/><path d="M-15,-121 Q-12,-133 -6,-141" stroke="#fff" stroke-width="1.5" fill="none" opacity=".35"/>` + shine;
+  // オールバック
+  if (c.hair === 'back') s += `<path d="M-32,-94 Q-39,-144 0,-145 Q39,-144 32,-94 L26,-96 Q26,-116 0,-119 Q-26,-116 -26,-96 Z" fill="${h}"/><path d="M-13,-118 Q-14,-132 -8,-143 M0,-119 L0,-144 M13,-118 Q14,-132 8,-143" stroke="#000" stroke-width="1.5" fill="none" opacity=".22"/>` + shine;
+  // 短い髪（前髪ギザギザ）
+  if (c.hair === 'short') s += `<path d="M-32,-94 Q-39,-143 0,-144 Q39,-143 32,-94 L26,-96 L24,-116 L17,-111 L11,-120 L4,-112 L-3,-120 L-10,-112 L-17,-119 L-24,-111 L-26,-96 Z" fill="${h}"/>` + shine;
+  // ボブ（毛先が内がわに丸まる）
+  if (c.hair === 'bob') s += `<path d="M-35,-76 Q-46,-147 0,-147 Q46,-147 35,-76 Q30,-71 24,-78 Q30,-104 26,-117 Q10,-113 -4,-124 Q-14,-115 -26,-115 Q-30,-100 -24,-78 Q-30,-71 -35,-76 Z" fill="${h}"/><path d="M-24,-134 Q0,-143 24,-134" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".25"/>`;
+  // うすい頭（横の髪と、てかり）
+  if (c.hair === 'bald') s += `<path d="M-31,-94 Q-39,-110 -29,-126 Q-24,-112 -26,-96 Z M31,-94 Q39,-110 29,-126 Q24,-112 26,-96 Z" fill="${h}"/><ellipse cx="-11" cy="-127" rx="8" ry="3.5" fill="#fff" opacity=".55" transform="rotate(-18 -11 -127)"/>`
+    + (has('band') ? '' : `<path d="M-21,-128 Q0,-140 21,-128 M-17,-133 Q0,-142 17,-133" stroke="${h}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`);
+  // ツンツン
+  if (c.hair === 'spiky') s += `<path d="M-32,-96 L-37,-126 L-27,-124 L-25,-143 L-14,-134 L-6,-151 L3,-136 L13,-149 L18,-132 L31,-139 L28,-122 L37,-120 L32,-96 L26,-98 L23,-117 L14,-110 L7,-120 L0,-110 L-8,-120 L-15,-110 L-23,-117 L-26,-98 L-32,-96 Z" fill="${h}"/>` + shine;
+  // 帽子（つばの下に、もみあげ）
+  if (c.hair === 'hat') s += `<path d="M-30,-120 L-30,-98 L-26,-98 L-25,-120 Z M30,-120 L30,-98 L26,-98 L25,-120 Z" fill="${h}"/><rect x="-25" y="-154" width="50" height="30" rx="7" fill="${h}"/><ellipse cx="0" cy="-125" rx="42" ry="7" fill="${h}"/><rect x="-25" y="-134" width="50" height="5" fill="#5a2a6a"/><path d="M-18,-150 Q-10,-153 0,-152" stroke="#fff" stroke-width="2" fill="none" opacity=".2" stroke-linecap="round"/>`;
+  if (has('band')) s += `<rect x="-31" y="-128" width="62" height="9" fill="#fff" stroke="#c8321f" stroke-width="1.5"/><circle cx="0" cy="-123.5" r="3" fill="#c8321f"/>`;
+  // 目・まゆ・口
+  if (has('sunglasses')) s += `<rect x="-22" y="-112" width="19" height="13" rx="4" fill="${INK}"/><rect x="3" y="-112" width="19" height="13" rx="4" fill="${INK}"/><rect x="-4" y="-109" width="8" height="3" fill="${INK}"/>`;
+  else if (expr === 'happy') s += `<path d="M-17,-102 Q-11,-111 -5,-102 M5,-102 Q11,-111 17,-102" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  else s += `<circle cx="-11" cy="-104" r="3.4" fill="${INK}"/><circle cx="11" cy="-104" r="3.4" fill="${INK}"/>`;
+  if (expr !== 'sad' && !has('sunglasses')) s += `<path d="M-17,-115 L-7,-116 M17,-115 L7,-116" stroke="${INK}" stroke-width="2" stroke-linecap="round" opacity=".7"/>`;
+  if (expr === 'sad') s += `<path d="M-18,-111 L-6,-116 M18,-111 L6,-116" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/><path d="M20,-100 q-5,9 0,12 q5,-3 0,-12" fill="#7fc4ee"/>`;
+  if (has('glasses')) s += `<rect x="-21" y="-112" width="18" height="14" rx="4" fill="none" stroke="${INK}" stroke-width="2.5"/><rect x="3" y="-112" width="18" height="14" rx="4" fill="none" stroke="${INK}" stroke-width="2.5"/><path d="M-3,-106 L3,-106" stroke="${INK}" stroke-width="2.5"/>`;
+  if (has('mustache')) s += `<path d="M-12,-92 Q-6,-98 0,-93 Q6,-98 12,-92 Q6,-90 0,-91 Q-6,-90 -12,-92" fill="${h}"/>`;
+  if (expr === 'happy') s += `<path d="M-11,-90 Q0,-74 11,-90 Z" fill="#7a2a2a"/><circle cx="-20" cy="-93" r="5" fill="#f29bb8" opacity=".6"/><circle cx="20" cy="-93" r="5" fill="#f29bb8" opacity=".6"/>`;
+  else if (expr === 'sad') s += `<path d="M-8,-82 Q0,-90 8,-82" stroke="${INK}" stroke-width="2.8" fill="none" stroke-linecap="round"/>`;
+  else s += `<path d="M-7,-85 L7,-85" stroke="${INK}" stroke-width="2.8" stroke-linecap="round"/>`;
+  if (has('mic')) s += `<path d="M-34,-108 Q-40,-80 -16,-82" stroke="${INK}" stroke-width="3" fill="none"/><circle cx="-14" cy="-82" r="5" fill="${INK}"/><rect x="-37" y="-116" width="8" height="16" rx="3" fill="${INK}"/>`;
+  return s;
+}
+// 絵のファイルがあれば、それを使う（なければ上の仮の絵）。名前は 画像プロンプト.md にある
+const ART = {};
+function loadArt() {
+  for (const n of ART_FILES) { const im = new Image(); im.onload = () => { ART[n] = im.src; }; im.src = 'images/' + n + '.webp'; }
+}
+const img = (n, x, y, w, h) => `<image href="${ART[n]}" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
+let sceneKey = '';
+// what：'room'（部屋と机を描き直す）'in'（人物が入ってくる）'happy' 'soso' 'sad'（人物の反応）'dead'（倒産）
+function drawScene(what) {
+  const [m, y, f] = S.g.map(lv), dead = what === 'dead', key = [m, y, f, dead].join();
+  if (key !== sceneKey) {
+    svg('room', dead && ART.room_dead ? img('room_dead', 0, 0, 375, 290)
+      : ART['room_money' + m] && ART['room_morale' + y] && ART['room_fame' + f] ? img('room_money' + m, 0, 0, 375, 290) + img('room_morale' + y, 0, 0, 375, 290) + img('room_fame' + f, 0, 0, 375, 290)
+      : roomSvg(m, y, f, dead));
+    svg('desk', dead && ART.desk_dead ? img('desk_dead', 0, 0, 375, 290) : ART['desk' + m] && !dead ? img('desk' + m, 0, 0, 375, 290) : deskSvg(m, dead));
+    if (sceneKey && what !== 'room') { const sc = $('scene'); sc.classList.remove('chg'); void sc.offsetWidth; sc.classList.add('chg'); }
+    sceneKey = key;
+  }
+  if (what === 'room') { svg('chara', ''); return; }
+  const type = WHO[S.ev.who] || 'wakate', expr = what === 'in' || what === 'soso' || dead ? 'normal' : what, cls = dead ? 'leave' : what === 'in' ? 'enter' : what;
+  const art = ART['chara_' + type + '_' + expr];
+  svg('chara', `<g class="${cls}" style="transform: translate(187px, 240px)">` + (art ? img('chara_' + type + '_' + expr, -75, -170, 150, 190) : charaSvg(type, expr)) + '</g>');
+}
+// 倒産：書類が舞う
+function scatter() {
+  let s = '';
+  for (let i = 0; i < 9; i++) s += `<rect class="fall" style="animation-delay:${(i * 0.07).toFixed(2)}s; transform-box: fill-box; transform-origin: center" x="${20 + i * 38 + Math.random() * 14}" y="${-30 - Math.random() * 30}" width="26" height="34" fill="#fffdf5" stroke="#bbb"/>`;
+  $('desk').insertAdjacentHTML('beforeend', s);
+}
+
+/* ---- ルールの中身（画面を使わない。ボットの確認でも同じものを使う） ---- */
+function reset() { S.month = 0; S.g = [CFG.start, CFG.start, CFG.start]; S.hist = [S.g.slice()]; S.deck = []; S.pride = []; S.picks = []; S.secs = []; S.last = null; }
+function draw() {
+  if (!S.deck.length) S.deck = EVENTS.slice().sort(() => Math.random() - 0.5);
+  // 低いメーターがあるときは、それを増やせる出来事を出しやすくする（立て直しの機会）
+  const lowest = S.g.indexOf(Math.min(...S.g));
+  let at = S.deck.length - 1;
+  if (S.g[lowest] < CFG.low && Math.random() < CFG.chance) {
+    for (let i = S.deck.length - 1; i >= 0; i--) if (S.deck[i].a.e[lowest] > 0 || S.deck[i].b.e[lowest] > 0) { at = i; break; }
+  }
+  S.ev = S.deck.splice(at, 1)[0];
+  // 高いメーターがあるときは、油断の出来事が出ることがある（ずっと高いままにしない）。低いメーターを助ける番のときは出さない
+  const top = S.g.indexOf(Math.max(...S.g));
+  if (at === S.deck.length && S.g[top] >= CFG.high && Math.random() < CFG.pride) {
+    if (!S.pride.length) S.pride = PRIDE.slice().sort(() => Math.random() - 0.5);
+    const i = S.pride.findIndex(p => p.need === top);
+    if (i >= 0) { S.deck.push(S.ev); S.ev = S.pride.splice(i, 1)[0]; }
+  }
+  S.month++;   // 1回の決断＝1か月
+}
+// k=0 上のボタン、k=1 下のボタン。戻り値：{ say, delta, dead }
+function apply(k) {
+  const c = k ? S.ev.b : S.ev.a;
+  // 会社の今の状態で結果が変わる。当てはまらなければ、確率で別の結果
+  const fits = w => (w.low !== undefined && S.g[w.low] < CFG.low) || (w.high !== undefined && S.g[w.high] >= CFG.high);
+  const w = (c.when || []).find(fits), r = w || (c.alt && Math.random() < c.alt.rate ? c.alt : c);
+  // 状態で結果が変わったときは、その理由を札に出す（例：「やる気が低かったので」）
+  const why = !w ? '' : w.low !== undefined ? GAUGES[w.low].name + 'が低かったので' : GAUGES[w.high].name + 'が高かったので';
+  const e = r.e, m = 1 + S.month / CFG.growMonths;   // 月がたつほど、減る量が大きくなる
+  const before = S.g.slice();
+  S.g = S.g.map((v, i) => Math.min(CFG.max, v + Math.round(e[i] < 0 ? e[i] * m : v < CFG.low ? e[i] * CFG.comeback : e[i])));
+  S.hist.push(S.g.slice()); S.picks.push(k); S.last = c;
+  return { say: r.say, why, delta: S.g.map((v, i) => v - before[i]), dead: S.g.some(v => v <= 0) };
+}
+function judge() {
+  const zero = S.g.map((v, i) => v <= 0 ? i : -1).filter(i => i >= 0), k = zero[0];
+  const others = S.g.filter((v, i) => i !== k), n = S.picks.length;
+  const avgSec = S.secs.length ? S.secs.reduce((a, b) => a + b, 0) / S.secs.length : 99;
+  let key = null;
+  if (zero.length >= 2) key = 'double';
+  else if (k !== 0 && S.g[0] >= CFG.richMoney) key = 'rich';
+  else if (others.every(v => v <= CFG.edgeAll)) key = 'edge';
+  else if (n >= 3 && avgSec < CFG.fastSec) key = 'stamp';
+  else if (n >= CFG.sideMin && S.picks.every(p => p === 0)) key = 'upper';
+  else if (n >= CFG.sideMin && S.picks.every(p => p === 1)) key = 'lower';
+  const rank = RANKS.find(r => S.month < r.below);
+  const isBest = S.month > S.best;
+  if (isBest) { S.best = S.month; try { localStorage.setItem('shacho-best-m', S.best); } catch (e) {} }
+  const label = key ? SECRETS[key].name : rank.name;
+  const nextRank = RANKS[RANKS.indexOf(rank) + 1];
+  const next = nextRank ? '次の称号「' + nextRank.name + '」まで あと' + span(rank.below - S.month) : '最高の称号に到達';
+  return { name: S.name || '名無し', month: S.month, next, cause: GAUGES[k].end, did: S.last.did, label, gold: !!rank.gold, secret: key,
+           comment: pick(COMMENTS), hist: S.hist.slice(), best: S.best, isBest,
+           text: span(S.month) + 'で倒産「' + label + '」｜' + GAME + ' ' + TAG };
+}
+
+/* ---- 進行 ---- */
+function start() {
+  audioInit();
+  S.name = $('name').value.trim().slice(0, CFG.nameMax);
+  try { localStorage.setItem('shacho-name', S.name); } catch (e) {}
+  $('name').blur();
+  reset();
+  $('stamp').classList.remove('on');
+  sceneKey = '';
+  show('play');
+  ask();
+}
+function ask() {
+  clearTimeout(S.timer);
+  draw();
+  S.state = 'ask';
+  $('play').classList.remove('say');
+  const p = $('paper'); p.classList.remove('say', 'in', 'hit'); void p.offsetWidth; p.classList.add('in');
+  $('calb').textContent = span(S.month) + '目';
+  $('calb').style.fontSize = $('calb').textContent.length > 5 ? '16px' : '';
+  const cal = $('cal'); cal.classList.remove('flip'); void cal.offsetWidth; cal.classList.add('flip');
+  drawScene('in');
+  $('who').textContent = S.ev.who;
+  $('text').textContent = '「' + S.ev.text + '」';
+  $('opt0').textContent = S.ev.a.label; $('opt1').textContent = S.ev.b.label;
+  $('hint').textContent = !S.played && S.picks.length === 0 ? '選ぶと、3つのメーターが動きます' : !S.played && S.picks.length === 1 ? 'どれか1つでも空になったら、倒産' : '';
+  drawGauges();
+  sfx.page();
+  S.askAt = now(); S.lockUntil = now() + 0.15;
+}
+function choose(k) {
+  if (S.state !== 'ask' || now() < S.lockUntil) return;
+  S.secs.push(now() - S.askAt);
+  const r = apply(k);
+  S.state = 'say';
+  $('play').classList.add('say');
+  $('paper').classList.add('say', 'hit');
+  $('who').textContent = r.why || 'その結果';
+  $('text').textContent = r.say;
+  $('hint').textContent = '';
+  drawGauges(r.delta);
+  sfx.stamp();
+  const sum = r.delta.reduce((a, b) => a + b, 0);
+  if (r.dead) { die(); return; }
+  // 反応は3つ：得が大きい→喜ぶ／増えたものも減ったものもある→うなずく／減っただけ→がっかり
+  const react = sum > 0 ? 'happy' : r.delta.some(v => v > 0) || !r.delta.some(v => v < 0) ? 'soso' : 'sad';
+  drawScene(react);
+  ({ happy: sfx.up, soso: sfx.mid, sad: sfx.down })[react]();
+  if (S.g.some(v => v < CFG.warn)) { sfx.warn(); shake('shakeS'); flash('#e0452f'); }
+  S.lockUntil = now() + CFG.lockSec;
+  S.timer = setTimeout(ask, CFG.sayHold * 1000);
+}
+function die() {
+  S.state = 'dead';
+  S.played = true;
+  try { localStorage.setItem('shacho-played', '1'); } catch (e) {}
+  $('next').style.visibility = 'hidden';
+  // 止め → 揺れ・赤い光・ハンコ
+  setTimeout(() => { sfx.dead(); shake('shakeL'); flash('#e0452f'); $('stamp').classList.add('on'); drawScene('dead'); scatter(); }, 120);
+  S.timer = setTimeout(() => showResult(judge()), 1500);
+}
+$('opt0').addEventListener('pointerdown', e => { e.stopPropagation(); choose(0); });
+$('opt1').addEventListener('pointerdown', e => { e.stopPropagation(); choose(1); });
+$('play').addEventListener('pointerdown', () => { if (S.state === 'say' && now() >= S.lockUntil) ask(); });
+$('go').addEventListener('click', start);
+$('name').addEventListener('keydown', e => { if (e.key === 'Enter') start(); });
+
+/* ---- 結果カード（新聞の号外。画面にそのまま出す。同じ絵を保存・シェアする） ---- */
+let card = null;   // { text, blob }
+function showResult(r) {
+  clearTimeout(S.timer);
+  S.result = r; S.state = 'result';
+  $('next').style.visibility = '';
+  show('result');
+  drawCard(r);
+  sfx.result(); if (r.isBest) sfx.best();
+  drawBest0();
+  const mine = card = { text: r.text, blob: null };
+  $('save').disabled = true; $('note').textContent = '';
+  try { $('card').toBlob(b => { if (card === mine && b) { mine.blob = b; $('save').disabled = false; } }, 'image/png'); } catch (e) {}
+}
+function drawCard(r) {
+  const cv = $('card'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
+  const ink = '#1d1a16', red = '#c8321f', serif = '"Yu Mincho", "Hiragino Mincho ProN", "MS PMincho", serif', sans = '"Yu Gothic UI", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif';
+  const write = (text, x, y, size, color, align, max, font) => {
+    g.font = '900 ' + size + 'px ' + (font || serif); g.fillStyle = color || ink; g.textAlign = align || 'center'; g.textBaseline = 'middle';
+    g.fillText(text, x, y, max || W - 110);
+  };
+  // 紙
+  g.fillStyle = '#efe7d3'; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 2600; i++) { g.fillStyle = 'rgba(60,45,20,' + (Math.random() * .06) + ')'; g.fillRect(Math.random() * W, Math.random() * H, 2 + Math.random() * 3, 2); }
+  g.strokeStyle = ink; g.lineWidth = 5; g.strokeRect(36, 36, W - 72, H - 72);
+  // 題字
+  write('日刊けいえい新聞', 70, 112, 74, ink, 'left', 620);
+  g.fillStyle = red; g.fillRect(W - 290, 68, 220, 90); write('号 外', W - 180, 114, 60, '#fff', 'center', 200);
+  g.fillStyle = ink; g.fillRect(60, 176, W - 120, 7); g.fillRect(60, 190, W - 120, 2);
+  write('創業 ' + span(r.month) + '　　経済面', 70, 222, 30, ink, 'left', 600, sans);
+  // 見出し
+  write(r.name + '社長の会社', W / 2, 322, 92);
+  // 「1年3か月」は赤で大きく、「で倒産」は黒。はみ出すときは全体を縮める
+  const dur = span(r.month), tail = 'で倒産';
+  g.font = '900 190px ' + serif; const dw0 = g.measureText(dur).width;
+  g.font = '900 130px ' + serif; const tw0 = g.measureText(tail).width;
+  const k = Math.min(1, (W - 150) / (dw0 + tw0 + 10)), left = (W - (dw0 + tw0 + 10) * k) / 2;
+  write(dur, left, 512, 190 * k, red, 'left');
+  write(tail, left + (dw0 + 10) * k, 512 + 16 * k, 130 * k, ink, 'left');
+  g.fillStyle = ink; g.fillRect(60, 644, W - 120, 104);
+  write(r.cause, W / 2, 698, 64, '#fff', 'center', W - 180);
+  write('決め手は「' + r.did + '」こと', W / 2, 806, 46, ink, 'center', W - 140);
+  // 写真の代わりのグラフ（3つのメーターの移り変わり）
+  const bx = 70, by = 862, bw = W - 140, bh = 300;
+  g.fillStyle = '#fbf7ea'; g.fillRect(bx, by, bw, bh); g.strokeStyle = ink; g.lineWidth = 3; g.strokeRect(bx, by, bw, bh);
+  g.strokeStyle = 'rgba(29,26,22,.15)'; g.lineWidth = 2;
+  for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(bx, by + bh * i / 4); g.lineTo(bx + bw, by + bh * i / 4); g.stroke(); }
+  const n = r.hist.length, px = i => bx + 30 + (bw - 60) * (n > 1 ? i / (n - 1) : 0), py = v => by + bh - 24 - (bh - 48) * clamp(v, 0, CFG.max) / CFG.max;
+  GAUGES.forEach((gg, k) => {
+    g.strokeStyle = gg.color; g.lineWidth = 9; g.lineJoin = 'round'; g.lineCap = 'round';
+    g.beginPath(); r.hist.forEach((h, i) => i ? g.lineTo(px(i), py(h[k])) : g.moveTo(px(i), py(h[k]))); g.stroke();
+    g.fillStyle = gg.color; g.beginPath(); g.arc(px(n - 1), py(r.hist[n - 1][k]), 13, 0, Math.PI * 2); g.fill();
+    g.fillRect(bx + 20 + k * 190, by + bh + 22, 44, 12);
+    write(gg.name, bx + 74 + k * 190, by + bh + 29, 30, ink, 'left', 120, sans);
+  });
+  // 称号のハンコ
+  g.save();
+  g.translate(bx + 250, by + bh - 70); g.rotate(-0.13);   // 左下（線は50から始まるので、ここは空きやすい）
+  g.font = '900 54px ' + serif; const sw = Math.min(420, g.measureText(r.label).width + 56);
+  g.fillStyle = 'rgba(251,247,234,.92)'; g.fillRect(-sw / 2, -46, sw, 92);
+  g.strokeStyle = r.gold ? '#b8860b' : red; g.lineWidth = 7; g.strokeRect(-sw / 2, -46, sw, 92);
+  write(r.label, 0, 2, 54, r.gold ? '#b8860b' : red, 'center', sw - 40);
+  g.restore();
+  // コメントと下の行
+  write(r.next, W / 2, 1231, 32, red, 'center', W - 160, sans);
+  write(r.name + '社長のコメント「' + r.comment + '」', W / 2, 1274, 38, ink, 'center', W - 140);
+  g.fillStyle = ink; g.fillRect(60, 1304, W - 120, 3);
+  write(r.isBest ? '自己ベスト更新！　' + span(r.best) : '自己ベスト　' + span(r.best), 70, 1338, 32, r.isBest ? red : ink, 'left', 420, sans);
+  write(GAME + '　gunhana.com/shacho/', W - 70, 1338, 28, ink, 'right', 480, sans);
+}
+
+/* ---- 保存・シェア（作りは shower-game と同じ） ---- */
+const touch = () => matchMedia('(pointer: coarse)').matches;
+async function shareImage(text) {
+  if (!touch() || !navigator.canShare || !card.blob) return false;
+  const file = new File([card.blob], 'shacho.png', { type: 'image/png' });
+  if (!navigator.canShare({ files: [file] })) return false;
+  try { await navigator.share(text ? { files: [file], text } : { files: [file] }); return true; }
+  catch (e) { return e.name === 'AbortError'; }
+}
+$('save').addEventListener('click', async () => {
+  if (!card || !card.blob) return;
+  if (await shareImage('')) return;
+  const url = URL.createObjectURL(card.blob);
+  if (touch()) { $('viewImg').src = url; $('viewer').style.display = 'flex'; return; }
+  const link = document.createElement('a');
+  link.href = url; link.download = 'shacho.png';
+  document.body.appendChild(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+});
+$('close').addEventListener('click', () => $('viewer').style.display = 'none');
+$('share').addEventListener('click', async () => {
+  if (!card) return;
+  const text = card.text + ' ' + SHARE_URL;
+  if (await shareImage(text)) return;
+  // Xの投稿画面には外から画像を渡せないので、コピーしておいて貼り付けてもらう
+  let copy = null;
+  if (card.blob && navigator.clipboard && window.ClipboardItem) copy = navigator.clipboard.write([new ClipboardItem({ 'image/png': card.blob })]);
+  window.open('https://x.com/intent/post?text=' + encodeURIComponent(text), '_blank', 'noopener');
+  try { if (copy) { await copy; $('note').textContent = '画像をコピーしました。投稿欄に貼り付けると画像も付きます'; } } catch (e) {}
+});
+$('again').addEventListener('click', () => { if (now() >= S.lockUntil) start(); });
+
+document.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+document.addEventListener('contextmenu', e => { if (!e.target.closest('#viewer') && e.target.id !== 'name') e.preventDefault(); });
+
+// 確認用の口（ボットでの確認・宣伝動画の撮影に使う）
+window.DBG = { S, CFG, start, drawScene, ask, choose, judge, showResult, reset, draw, apply,
+  // ボットを runs 回走らせて、倒産までの月数を返す。bot：'rand'（でたらめ）'up'（上だけ）'down'（下だけ）'care'（いちばん低いメーターを守る）
+  sim(bot, runs) {
+    const keep = { best: S.best }, days = [];
+    let dipped = 0, back = 0;   // 20を下回った回数と、そこから40以上に戻った回数
+    for (let i = 0; i < runs; i++) {
+      reset();
+      const dip = [false, false, false];
+      for (;;) {
+        draw();
+        const after = c => Math.min(...S.g.map((v, j) => v + c.e[j] * (c.e[j] < 0 ? 1 + S.month / CFG.growMonths : 1)));
+        const k = bot === 'up' ? 0 : bot === 'down' ? 1 : bot === 'care' ? (after(S.ev.a) >= after(S.ev.b) ? 0 : 1) : Math.random() < 0.5 ? 0 : 1;
+        const dead = apply(k).dead;
+        S.g.forEach((v, j) => { if (!dip[j] && v > 0 && v < 20) { dip[j] = true; dipped++; } else if (dip[j] && v >= 40) { dip[j] = false; back++; } });
+        if (dead || S.month > 20000) break;
+      }
+      days.push(S.month);
+    }
+    days.sort((a, b) => a - b); S.best = keep.best; reset();
+    return { p10: days[Math.floor(runs * .1)], mid: days[Math.floor(runs * .5)], p90: days[Math.floor(runs * .9)], max: days[runs - 1], back: Math.round(back / Math.max(1, dipped) * 100) + '%' };
+  },
+  // 好きな結果を新聞にして出す。例：DBG.fake({ month: 15 })
+  fake(o) {
+    const hist = [[50, 50, 50], [40, 62, 52], [52, 45, 60], [30, 50, 44], [34, 28, 50], [12, 30, 41], [0, 22, 38]];
+    return showResult(Object.assign({ name: 'やまだ', month: 15, next: '次の称号「◯◯」まで あと9か月', cause: GAUGES[0].end, did: '社員旅行をハワイにした', label: 'ひと月の夢', gold: false, secret: null,
+      comment: COMMENTS[0], hist, best: 15, isBest: false, text: '1年3か月で倒産「ひと月の夢」｜' + GAME + ' ' + TAG }, o));
+  } };
+</script>
+</body>
+</html>
