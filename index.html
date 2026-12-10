@@ -106,6 +106,11 @@
   #btns #again { background: #e0452f; color: #fff; }
   #btns button:disabled { opacity: .4; }
   #note { font-size: 13px; min-height: 18px; margin-top: 8px; opacity: .8; }
+  /* ほかのゲーム（入口サイト）と作者のXへの小さなリンク */
+  .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 6px; }
+  #title .links { margin-top: 14px; }
+  .more-games { font-size: 13px; font-weight: 700; color: #ffd95a; text-decoration: none; padding: 8px 16px; border: 2px solid #ffd95a; border-radius: 999px; }
+  .author-x { font-size: 13px; font-weight: 700; color: #f4efe2; text-decoration: none; padding: 8px 16px; border: 1px solid rgba(244,239,226,.45); border-radius: 999px; opacity: .85; }
 
   #flash { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
   #flash.on { animation: fl .3s ease-out; }
@@ -132,6 +137,7 @@
     <div id="namehint">倒産したとき、新聞にのります（空でもOK）</div>
     <button id="go">社長に就任する</button>
     <div id="best0"></div>
+    <div class="links"><a class="more-games" href="https://gunhana.com/">ほかのゲームも遊ぶ</a></div>
   </div>
 
   <div class="screen" id="play">
@@ -160,6 +166,10 @@
       <button id="share">Xでシェア</button>
     </div>
     <div id="note"></div>
+    <div class="links">
+      <a class="more-games" href="https://gunhana.com/">ほかのゲームも遊ぶ</a>
+      <a class="author-x" href="https://x.com/gunhana_games" target="_blank" rel="noopener">作者のX</a>
+    </div>
   </div>
 
   <div id="flash"></div>
