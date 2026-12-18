@@ -124,6 +124,8 @@
   #viewer img { max-width: 92vw; max-height: 78vh; -webkit-touch-callout: default; user-select: auto; -webkit-user-select: auto; }
   #viewer p { font-size: 15px; }
   #close { font: inherit; font-size: 16px; font-weight: 900; padding: 10px 30px; border-radius: 30px; border: 0; }
+  /* 応援欄が増えた分、画面に収まらないときはスクロールできるように */
+  #result { overflow-y: auto; }
 </style>
 </head>
 <body>
@@ -170,6 +172,7 @@
       <a class="more-games" href="https://gunhana.com/">ほかのゲームも遊ぶ</a>
       <a class="author-x" href="https://x.com/gunhana_games" target="_blank" rel="noopener">作者のX</a>
     </div>
+    <div data-gh-support></div>
   </div>
 
   <div id="flash"></div>
@@ -724,5 +727,6 @@ window.DBG = { S, CFG, start, drawScene, ask, choose, judge, showResult, reset, 
 })();
 </script>
 <!-- アクセス解析ここまで -->
+<script src="https://gunhana.com/gunhana-support.js" defer></script>
 </body>
 </html>
